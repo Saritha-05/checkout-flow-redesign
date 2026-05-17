@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Flow Redesign</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-strong: #e5ebf5;
+      --text: #141c2f;
+      --muted: #6b7485;
+      --accent: #3751ff;
+      --border: #dbe2ee;
+      --shadow: 0 20px 50px rgba(20, 40, 80, 0.08);
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .title-group p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .progress {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 28px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .section {
+      margin-bottom: 32px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-row .field:first-child {
+      min-width: 0;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fafbff;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fafbff;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .card {
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .summary-item strong {
+      color: var(--text);
+    }
+
+    .product-list {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .product-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid #d7dce8;
+    }
+
+    .product-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #6f85ff 0%, #4064ff 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .product-info {
+      flex: 1;
+      display: grid;
+      gap: 4px;
+    }
+
+    .product-info span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .product-price {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .button {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .radio-group {
+      display: grid;
+      gap: 12px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: #fafbff;
+      cursor: pointer;
+    }
+
+    .radio-option input {
+      accent-color: var(--accent);
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page-wrap {
+        padding: 22px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header>
+      <div class="title-group">
+        <h1>Checkout Flow Redesign</h1>
+        <p>Streamlined desktop checkout with clear steps, review, and payment summary.</p>
+      </div>
+      <div class="progress">
+        <span class="step">Cart</span>
+        <span class="step active">Shipping</span>
+        <span class="step">Payment</span>
+        <span class="step">Review</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="section">
+          <h2>Contact information</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="email">Email address</label>
+              <input type="email" id="email" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input type="tel" id="phone" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Shipping address</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="full-name">Full name</label>
+              <input type="text" id="full-name" placeholder="Priya Sharma" />
+            </div>
+            <div class="field">
+              <label for="company">Company (optional)</label>
+              <input type="text" id="company" placeholder="Company name" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="address">Street address</label>
+              <input type="text" id="address" placeholder="123 Main Street" />
+            </div>
+            <div class="field">
+              <label for="city">City</label>
+              <input type="text" id="city" placeholder="Bengaluru" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="state">State / Province</label>
+              <input type="text" id="state" placeholder="Karnataka" />
+            </div>
+            <div class="field">
+              <label for="zip">Postal code</label>
+              <input type="text" id="zip" placeholder="560001" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Shipping method</h2>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="shipping" checked />
+              <div>
+                <strong>Standard delivery</strong>
+                <div style="font-size:0.9rem; color: var(--muted);">3–5 business days • ₹120</div>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="shipping" />
+              <div>
+                <strong>Express delivery</strong>
+                <div style="font-size:0.9rem; color: var(--muted);">1–2 business days • ₹250</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Payment details</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="card-name">Cardholder name</label>
+              <input type="text" id="card-name" placeholder="Priya Sharma" />
+            </div>
+            <div class="field">
+              <label for="card-number">Card number</label>
+              <input type="text" id="card-number" placeholder="1234 5678 9012 3456" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="expiry">Expiry date</label>
+              <input type="text" id="expiry" placeholder="MM/YY" />
+            </div>
+            <div class="field">
+              <label for="cvc">CVC</label>
+              <input type="text" id="cvc" placeholder="123" />
+            </div>
+          </div>
+        </div>
+
+        <button class="button">Continue to review</button>
+      </section>
+
+      <aside class="panel">
+        <div class="card">
+          <h3>Order summary</h3>
+          <div class="product-list">
+            <div class="product-card">
+              <div class="product-thumb">SHOES</div>
+              <div class="product-info">
+                <strong>Urban Runner Sneakers</strong>
+                <span>Size 8 • Black</span>
+              </div>
+              <div class="product-price">₹3,499</div>
+            </div>
+            <div class="product-card">
+              <div class="product-thumb">BAG</div>
+              <div class="product-info">
+                <strong>Weekend Travel Bag</strong>
+                <span>Large • Blue</span>
+              </div>
+              <div class="product-price">₹2,299</div>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <span>Subtotal</span>
+            <strong>₹5,798</strong>
+          </div>
+          <div class="summary-item">
+            <span>Shipping</span>
+            <strong>₹120</strong>
+          </div>
+          <div class="summary-item">
+            <span>Tax</span>
+            <strong>₹432</strong>
+          </div>
+          <div class="summary-item" style="font-size: 1.05rem; color: var(--text);">
+            <strong>Total</strong>
+            <strong>₹6,350</strong>
+          </div>
+
+          <button class="button secondary">Edit cart</button>
+        </div>
+        <footer>
+          <p>Redesigned checkout flow to reduce friction and keep users focused with clear sections, a compact review panel, and a strong action button.</p>
+        </footer>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>
